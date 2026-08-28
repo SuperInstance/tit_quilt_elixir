@@ -230,7 +230,11 @@ defmodule TitQuiltElixir.Cell do
     state = journal(state, cause, %{
       dials: dials,
       effects: Enum.map(effects, &effect_receipt/1),
-      effect_results: Enum.map(effects, fn {target, msg} -> {effect_receipt({target, msg}), effect(target, msg)} end)
+      effect_results:
+        Enum.map(effects, fn
+          {target, msg} -> {effect_receipt({target, msg}), effect(target, msg)}
+          other -> other
+        end)
     })
     state = %{state | dials: dials, last_ts: ts}
 

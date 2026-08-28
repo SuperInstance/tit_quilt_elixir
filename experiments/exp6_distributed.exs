@@ -84,7 +84,7 @@ end
 {:ok, _} = :rpc.call(b_node, Application, :ensure_all_started, [:tit_quilt_elixir])
 IO.puts("DBG: pre-85"); {:ok, _} = Application.ensure_all_started(:tit_quilt_elixir)
 IO.puts("DBG: pre-86"); a_reg = :erlang.whereis(TitQuiltElixir.Registry)
-b_reg = :rpc.call(b_node, :erlang.whereis, [TitQuiltElixir.Registry])
+IO.puts("DBG: pre-87"); b_reg = :rpc.call(b_node, :erlang, :whereis, [TitQuiltElixir.Registry])
 IO.puts("node a app running (mix run); node b app ensured via rpc — each started its own")
 IO.puts("Registry on a: #{inspect(a_reg)}   Registry on b: #{inspect(b_reg)}")
 IO.puts("each Registry lives on its own node: #{inspect(:erlang.node(a_reg) == a_node and :erlang.node(b_reg) == b_node)}")
