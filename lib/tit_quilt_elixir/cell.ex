@@ -60,10 +60,16 @@ defmodule TitQuiltElixir.Cell do
   # effect — the only world-touch. Fire-and-forget message; sender
   # journals it (receipt), receiver journals the arrival if it recognizes
   # an instruction ({name, args} where name is a bound function).
+  # A world-touch that cannot find its target is a MISS, not a crash:
+  # returns {:error, :missing} instead of raising — the sender survives
+  # and (if it is a cell) receipts the miss in its journal.
   def effect(target, msg) do
-    pid = pid!(target)
-    send(pid, {:effect, self(), msg})
-    :ok
+    case resolve(target) do
+      nil -> {:error, :missing}
+      pid ->
+        send(pid, {:effect, self(), msg})
+        :ok
+    end
   end
 
   # view — receipted read of the cell's state snapshot.
@@ -86,6 +92,12 @@ defmodule TitQuiltElixir.Cell do
     send(pid, {:boom_after, n_ticks})
     :ok
   end
+
+  defp resolve(pid) when is_pid(pid), do: pid
+
+  defp resolve(id) when is_atom(id) or is_binary(id), do: whereis(id)
+
+  defp resolve(_), do: nil
 
   defp pid!(pid) when is_pid(pid), do: pid
 
@@ -215,7 +227,11 @@ defmodule TitQuiltElixir.Cell do
         end
       end)
 
-    state = journal(state, cause, %{dials: dials, effects: Enum.map(effects, &effect_receipt/1)})
+    state = journal(state, cause, %{
+      dials: dials,
+      effects: Enum.map(effects, &effect_receipt/1),
+      effect_results: Enum.map(effects, fn {target, msg} -> {effect_receipt({target, msg}), effect(target, msg)} end)
+    })
     state = %{state | dials: dials, last_ts: ts}
 
     # Crash-atomicity drill: if a crash was armed, die after this tick's

@@ -71,6 +71,20 @@ defmodule TitQuiltElixir.CellTest do
     assert s.journal_len >= 1
   end
 
+  test "effect to a missing cell is a journaled miss, not a crash", %{pid: pid} do
+    ghost = :"ghost_#{System.unique_integer([:positive])}"
+    # direct miss: returns the error, no raise
+    assert Cell.effect(ghost, {:hi, 1}) == {:error, :missing}
+
+    # regression for the seam Lane A found: a binding that fires at a dead
+    # cell must NOT kill the sender — the miss is receipted instead
+    Cell.bind(pid, :fire, fn _ctx -> {:ok, %{n: 0}, [{ghost, {:hi, 1}}]} end)
+    Cell.tick(pid)
+    {:ok, s} = Cell.view(pid)
+    assert s.seq == 3 # :start + :bind + :tick — sender survived
+    assert Enum.any?(s.journal_tail, fn {_, _, :tick, p, _} -> inspect(p) =~ "{:error, :missing}" end)
+  end
+
   test "crash_after drills atomicity — no torn entries before the crash", %{pid: pid} do
     # The cell is start_link'ed to this test process, so we trap exits to
     # survive its crash — the very doctrine: let it crash.
