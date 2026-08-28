@@ -253,11 +253,10 @@ defmodule TitQuiltElixir.Cell do
           state
       end
 
-    # EFFECT is the only world-touch: fire after the journal is stamped.
-    Enum.each(effects, fn
-      {target, msg} -> effect(target, msg)
-      _ -> :ok
-    end)
+    # EFFECT is the only world-touch — fired ONCE, during the effect_results
+    # capture above (each {target, msg} sends and records :ok). The old
+    # trailing send loop is removed: with it, every effect fired twice
+    # (found in exp6 — receivers journaled 2 arrivals per 1 intended effect).
 
     state
   end

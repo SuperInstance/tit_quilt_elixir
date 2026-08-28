@@ -94,14 +94,12 @@ say.("4 a cell on each node")
 unique = System.unique_integer([:positive])
 {:ok, _} = TitQuiltElixir.start_chain([:local_cell], name: :"a_chain_#{unique}")
 
-# FINDING: a supervisor started via plain rpc is LINKED to the transient
-# rpc process — it dies the moment the rpc returns (verified: whereis -> nil).
-# Remote trees need a persistent owner on their own node: a "tender"
-# process that starts the chain and stays alive.
-tender = Node.spawn(b_node, fn ->
-  {:ok, _} = TitQuiltElixir.start_chain([:remote_cell], name: :"b_chain_#{unique}")
-  Process.sleep(:infinity)
-end)
+# FINDING (paid for, twice): (1) a supervisor started via plain rpc is
+# linked to the TRANSIENT rpc process — the tree dies when the rpc returns;
+# (2) a closure defined in this script cannot be spawned on b — its module
+# doesn't exist there. The cure: a real module present on both nodes, whose
+# process starts the chain and stays alive (TitQuiltElixir.Tender).
+tender = Node.spawn(b_node, TitQuiltElixir.Tender, :own_chain, [[:remote_cell], [name: :"b_chain_#{unique}"]])
 remote_pid = wait_until.(fn -> :rpc.call(b_node, TitQuiltElixir.Cell, :whereis, [:remote_cell]) end, 5_000)
 
 local_pid = TitQuiltElixir.Cell.whereis(:local_cell)
