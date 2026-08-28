@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 540" font-family="ui-sans-serif, system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <style>
+    .title { font-size: 20px; font-weight: 650; fill: #172033; }
+    .sub { font-size: 13px; fill: #5b6475; }
+    .core { fill: #99f6e4; stroke: #64748b; stroke-width: 1; }
+    .surface { fill: #bfdbfe; stroke: #64748b; stroke-width: 1; }
+    .fringe { fill: #fde68a; stroke: #64748b; stroke-width: 1; }
+    .fleet { fill: #c7d2fe; stroke: #64748b; stroke-width: 1; }
+    .edge { stroke: #64748b; stroke-width: 1.5; fill: none; }
+    .t { font-size: 14px; font-weight: 600; fill: #172033; }
+    .s { font-size: 11.5px; fill: #5b6475; }
+  </style>
+
+  <text x="40" y="36" class="title">The hybrid substrate doctrine — three runtimes, one fabric</text>
+  <text x="40" y="56" class="sub">The math said consensus at boat scale (~909 lanes); BEAM is the runtime built for many small communicating processes = boats.</text>
+
+  <!-- fleet on top -->
+  <rect x="40" y="88" width="780" height="60" rx="8" class="fleet"/>
+  <text x="430" y="112" class="t" text-anchor="middle">THE FLEET — 45 boats, one fabric</text>
+  <text x="430" y="132" class="s" text-anchor="middle">qm_bind / link / effect / view / tick on every boat · the tier says how much of the model is expressed</text>
+
+  <line x1="185" y1="148" x2="185" y2="180" class="edge" marker-end="url(#arrow)"/>
+  <line x1="430" y1="148" x2="430" y2="180" class="edge" marker-end="url(#arrow)"/>
+  <line x1="675" y1="148" x2="675" y2="180" class="edge" marker-end="url(#arrow)"/>
+
+  <!-- BEAM core -->
+  <rect x="40" y="180" width="290" height="190" rx="8" class="core"/>
+  <text x="60" y="208" class="t">BEAM — the fleet core</text>
+  <text x="60" y="230" class="s">cells = processes (100k in 3.3s)</text>
+  <text x="60" y="248" class="s">supervision = chain of command</text>
+  <text x="60" y="266" class="s">let it crash = kernel feature</text>
+  <text x="60" y="284" class="s">journals = immutable state</text>
+  <text x="60" y="302" class="s">receipted effects = 121k msgs/sec</text>
+  <text x="60" y="320" class="s">OTP distribution = boats talking</text>
+  <text x="60" y="344" class="s">hot reload = bindings-as-data</text>
+
+  <!-- JS surface -->
+  <rect x="370" y="180" width="290" height="190" rx="8" class="surface"/>
+  <text x="390" y="208" class="t">JS — the surfaces</text>
+  <text x="390" y="230" class="s">Workers / browser / edge</text>
+  <text x="390" y="248" class="s">the Tap's front doors</text>
+  <text x="390" y="266" class="s">the bar, the UI, the dock</text>
+  <text x="390" y="284" class="s">one graph, many front doors</text>
+  <text x="390" y="302" class="s">CRDT merge across machines</text>
+  <text x="390" y="320" class="s">— the grid runtime stays,</text>
+  <text x="390" y="338" class="s">hand-built restart logic retires</text>
+
+  <!-- CUDA fringe -->
+  <rect x="700" y="180" width="120" height="190" rx="8" class="fringe"/>
+  <text x="760" y="208" class="t" text-anchor="middle">CUDA</text>
+  <text x="760" y="228" class="s" text-anchor="middle">the fringe</text>
+  <text x="760" y="248" class="s" text-anchor="middle">consensus</text>
+  <text x="760" y="266" class="s" text-anchor="middle">math at</text>
+  <text x="760" y="284" class="s" text-anchor="middle">warp scale</text>
+  <text x="760" y="304" class="s" text-anchor="middle">PTX lanes</text>
+  <text x="760" y="324" class="s" text-anchor="middle">909 ≈</text>
+  <text x="760" y="342" class="s" text-anchor="middle">boat scale</text>
+
+  <!-- convergence note -->
+  <rect x="40" y="404" width="780" height="100" rx="8" class="fleet"/>
+  <text x="60" y="430" class="t">The convergence</text>
+  <text x="60" y="452" class="s">CUDA-QUILT measured: consensus needs ~909 lanes. The fleet read that as boat scale —</text>
+  <text x="60" y="470" class="s">not warp scale, not datacenter scale. BEAM was built for exactly that: many small</text>
+  <text x="60" y="488" class="s">communicating processes, crash-hardened, self-healing. The runtime chose the same scale the math did.</text>
+</svg>

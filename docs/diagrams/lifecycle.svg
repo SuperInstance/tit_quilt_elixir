@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 480" font-family="ui-sans-serif, system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <style>
+    .title { font-size: 20px; font-weight: 650; fill: #172033; }
+    .sub { font-size: 13px; fill: #5b6475; }
+    .state { fill: #c7d2fe; stroke: #64748b; stroke-width: 1; }
+    .action { fill: #bfdbfe; stroke: #64748b; stroke-width: 1; }
+    .death { fill: #fecaca; stroke: #64748b; stroke-width: 1; }
+    .rebirth { fill: #99f6e4; stroke: #64748b; stroke-width: 1; }
+    .edge { stroke: #64748b; stroke-width: 1.5; fill: none; }
+    .t { font-size: 14px; font-weight: 600; fill: #172033; }
+    .s { font-size: 11.5px; fill: #5b6475; }
+  </style>
+
+  <text x="40" y="36" class="title">The cell lifecycle — solve et coagula</text>
+  <text x="40" y="56" class="sub">start → bind → live → crash → reborn with a :restart marker. The crash is part of the record, not an erasure.</text>
+
+  <g>
+    <rect x="60" y="120" width="170" height="70" rx="8" class="state"/>
+    <text x="145" y="146" class="t" text-anchor="middle">start</text>
+    <text x="145" y="166" class="s" text-anchor="middle">journal: seq 1 :start</text>
+    <line x1="230" y1="155" x2="290" y2="155" class="edge" marker-end="url(#arrow)"/>
+  </g>
+
+  <g>
+    <rect x="290" y="120" width="170" height="70" rx="8" class="action"/>
+    <text x="375" y="146" class="t" text-anchor="middle">bind</text>
+    <text x="375" y="166" class="s" text-anchor="middle">functions become data</text>
+    <line x1="460" y1="155" x2="520" y2="155" class="edge" marker-end="url(#arrow)"/>
+  </g>
+
+  <g>
+    <rect x="520" y="120" width="170" height="70" rx="8" class="state"/>
+    <text x="605" y="146" class="t" text-anchor="middle">live</text>
+    <text x="605" y="166" class="s" text-anchor="middle">tick · effect · view</text>
+    <line x1="690" y1="155" x2="760" y2="155" class="edge" marker-end="url(#arrow)"/>
+  </g>
+
+  <g>
+    <rect x="760" y="120" width="70" height="70" rx="8" class="death"/>
+    <text x="795" y="146" class="t" text-anchor="middle">✕</text>
+    <text x="795" y="166" class="s" text-anchor="middle">crash</text>
+  </g>
+
+  <!-- loop down -->
+  <path d="M 795 190 L 795 300 L 145 300 L 145 190" class="edge" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="60" y="300" width="300" height="80" rx="8" class="rebirth"/>
+    <text x="210" y="326" class="t" text-anchor="middle">reborn — journal: seq 1 :restart</text>
+    <text x="210" y="346" class="s" text-anchor="middle">the supervisor relaunched the cell</text>
+    <text x="210" y="364" class="s" text-anchor="middle">the witness counts the restart as fact</text>
+  </g>
+
+  <g>
+    <rect x="400" y="300" width="420" height="80" rx="8" class="state"/>
+    <text x="610" y="326" class="t" text-anchor="middle">the journal that cannot tear</text>
+    <text x="610" y="346" class="s" text-anchor="middle">the old state (and its complete journal) survived the crash</text>
+    <text x="610" y="364" class="s" text-anchor="middle">a raise either fully commits or not at all — there is no half-entry</text>
+  </g>
+
+  <text x="40" y="430" class="t">The alchemy, stated plainly</text>
+  <text x="40" y="452" class="s">Dissolve (crash) and re-coagulate (restart) is not a resilience strategy bolted onto the fabric — it is what the runtime does,</text>
+  <text x="40" y="470" class="s">and the journal records the transformation so the fleet's history stays true. The doctrine is the substrate.</text>
+</svg>

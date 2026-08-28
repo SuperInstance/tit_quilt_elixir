@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 640" font-family="ui-sans-serif, system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <style>
+    .title { font-size: 20px; font-weight: 650; fill: #172033; }
+    .sub { font-size: 13px; fill: #5b6475; }
+    .fabric { fill: #c7d2fe; stroke: #64748b; stroke-width: 1; }
+    .beam { fill: #99f6e4; stroke: #64748b; stroke-width: 1; }
+    .doctrine { fill: #fde68a; stroke: #64748b; stroke-width: 1; }
+    .edge { stroke: #64748b; stroke-width: 1.5; fill: none; }
+    .t { font-size: 14px; font-weight: 600; fill: #172033; }
+    .s { font-size: 11.5px; fill: #5b6475; }
+  </style>
+
+  <text x="40" y="36" class="title">The fabric's opcodes ARE BEAM primitives</text>
+  <text x="40" y="56" class="sub">tit-quilt-elixir — no glue. The runtime already is the doctrine.</text>
+
+  <text x="200" y="90" class="t" text-anchor="middle">fabric (tit-quilt)</text>
+  <text x="660" y="90" class="t" text-anchor="middle">BEAM (Elixir/OTP 27)</text>
+
+  <!-- pairs -->
+  <g>
+    <rect x="60" y="108" width="280" height="58" rx="8" class="fabric"/>
+    <text x="76" y="132" class="t">qm_bind</text>
+    <text x="76" y="152" class="s">bind a function into a cell</text>
+    <line x1="340" y1="137" x2="480" y2="137" class="edge" marker-end="url(#arrow)"/>
+    <rect x="480" y="108" width="320" height="58" rx="8" class="beam"/>
+    <text x="496" y="132" class="t">binding as data (swapable live)</text>
+    <text x="496" y="152" class="s">receipted; swap proves old ≠ new identity</text>
+  </g>
+
+  <g>
+    <rect x="60" y="180" width="280" height="58" rx="8" class="fabric"/>
+    <text x="76" y="204" class="t">link</text>
+    <text x="76" y="224" class="s">an edge between cells</text>
+    <line x1="340" y1="209" x2="480" y2="209" class="edge" marker-end="url(#arrow)"/>
+    <rect x="480" y="180" width="320" height="58" rx="8" class="beam"/>
+    <text x="496" y="204" class="t">Process.link/1</text>
+    <text x="496" y="224" class="s">exit propagation; the act is the cell's own</text>
+  </g>
+
+  <g>
+    <rect x="60" y="252" width="280" height="58" rx="8" class="fabric"/>
+    <text x="76" y="276" class="t">effect</text>
+    <text x="76" y="296" class="s">the only world-touch</text>
+    <line x1="340" y1="281" x2="480" y2="281" class="edge" marker-end="url(#arrow)"/>
+    <rect x="480" y="252" width="320" height="58" rx="8" class="beam"/>
+    <text x="496" y="276" class="t">send/2</text>
+    <text x="496" y="296" class="s">misses journaled, never crash the sender</text>
+  </g>
+
+  <g>
+    <rect x="60" y="324" width="280" height="58" rx="8" class="fabric"/>
+    <text x="76" y="348" class="t">view</text>
+    <text x="76" y="368" class="s">receipted read of state</text>
+    <line x1="340" y1="353" x2="480" y2="353" class="edge" marker-end="url(#arrow)"/>
+    <rect x="480" y="324" width="320" height="58" rx="8" class="beam"/>
+    <text x="496" y="348" class="t">GenServer.call</text>
+    <text x="496" y="368" class="s">snapshot + full journal</text>
+  </g>
+
+  <g>
+    <rect x="60" y="396" width="280" height="58" rx="8" class="fabric"/>
+    <text x="76" y="420" class="t">tick</text>
+    <text x="76" y="440" class="s">heartbeat; fold bindings, fire effects</text>
+    <line x1="340" y1="425" x2="480" y2="425" class="edge" marker-end="url(#arrow)"/>
+    <rect x="480" y="396" width="320" height="58" rx="8" class="beam"/>
+    <text x="496" y="420" class="t">cast + monotonic_time</text>
+    <text x="496" y="440" class="s">every mutation stamped + journaled</text>
+  </g>
+
+  <g>
+    <rect x="60" y="468" width="280" height="58" rx="8" class="fabric"/>
+    <text x="76" y="492" class="t">let it crash</text>
+    <text x="76" y="512" class="s">cells die; the fleet keeps heading</text>
+    <line x1="340" y1="497" x2="480" y2="497" class="edge" marker-end="url(#arrow)"/>
+    <rect x="480" y="468" width="320" height="58" rx="8" class="beam"/>
+    <text x="496" y="492" class="t">supervision tree</text>
+    <text x="496" y="512" class="s">restart is a kernel feature; :restart marker journaled</text>
+  </g>
+
+  <rect x="60" y="556" width="740" height="52" rx="8" class="doctrine"/>
+  <text x="80" y="578" class="t">The claim</text>
+  <text x="80" y="596" class="s">crash-safe journals = immutable state · witnesses = hash-chained self-audit · storm brake = restart intensity (3/5s) · hot reload = bindings-as-data</text>
+</svg>

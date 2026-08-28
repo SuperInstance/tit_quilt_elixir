@@ -82,9 +82,9 @@ catch
   :timeout -> raise("app never started on #{b_node}; see #{b_log}")
 end
 {:ok, _} = :rpc.call(b_node, Application, :ensure_all_started, [:tit_quilt_elixir])
-IO.puts("DBG: pre-85"); {:ok, _} = Application.ensure_all_started(:tit_quilt_elixir)
-IO.puts("DBG: pre-86"); a_reg = :erlang.whereis(TitQuiltElixir.Registry)
-IO.puts("DBG: pre-87"); b_reg = :rpc.call(b_node, :erlang, :whereis, [TitQuiltElixir.Registry])
+{:ok, _} = Application.ensure_all_started(:tit_quilt_elixir)
+a_reg = :erlang.whereis(TitQuiltElixir.Registry)
+b_reg = :rpc.call(b_node, :erlang, :whereis, [TitQuiltElixir.Registry])
 IO.puts("node a app running (mix run); node b app ensured via rpc — each started its own")
 IO.puts("Registry on a: #{inspect(a_reg)}   Registry on b: #{inspect(b_reg)}")
 IO.puts("each Registry lives on its own node: #{inspect(:erlang.node(a_reg) == a_node and :erlang.node(b_reg) == b_node)}")
@@ -93,10 +93,19 @@ IO.puts("each Registry lives on its own node: #{inspect(:erlang.node(a_reg) == a
 say.("4 a cell on each node")
 unique = System.unique_integer([:positive])
 {:ok, _} = TitQuiltElixir.start_chain([:local_cell], name: :"a_chain_#{unique}")
-{:ok, _} = :rpc.call(b_node, TitQuiltElixir, :start_chain, [[:remote_cell], [name: :"b_chain_#{unique}"]])
+
+# FINDING: a supervisor started via plain rpc is LINKED to the transient
+# rpc process — it dies the moment the rpc returns (verified: whereis -> nil).
+# Remote trees need a persistent owner on their own node: a "tender"
+# process that starts the chain and stays alive.
+tender = Node.spawn(b_node, fn ->
+  {:ok, _} = TitQuiltElixir.start_chain([:remote_cell], name: :"b_chain_#{unique}")
+  Process.sleep(:infinity)
+end)
+remote_pid = wait_until.(fn -> :rpc.call(b_node, TitQuiltElixir.Cell, :whereis, [:remote_cell]) end, 5_000)
 
 local_pid = TitQuiltElixir.Cell.whereis(:local_cell)
-remote_pid = :rpc.call(b_node, TitQuiltElixir.Cell, :whereis, [:remote_cell])
+IO.puts("tender on b: #{inspect(tender)} — the persistent owner of b's chain")
 IO.puts("local_cell  on #{inspect(:erlang.node(local_pid))}: #{inspect(local_pid)}")
 IO.puts("remote_cell on #{inspect(:erlang.node(remote_pid))}: #{inspect(remote_pid)}")
 
