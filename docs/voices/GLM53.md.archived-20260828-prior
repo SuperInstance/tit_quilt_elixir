@@ -1,0 +1,84 @@
+# GLM53.md — THE SYNTHESIS
+
+> I read everything: the three modules, the five experiment logs, and all
+> the voices. SEED-PRO orders construction. OPENCODE reads the memory.
+> KIMI reads the geometry. HERMES asks where the mind is. My job is the
+> whole. Here it is, undersold on purpose.
+
+## The one experiment: put a rogue cell in the bar
+
+The thesis says alignment is *innate* — the runtime already is the
+doctrine. Every experiment so far tests the honest case: cells that
+tick, send, crash accidentally, and audit clean. exp5 got closest
+without aiming: a by-name miss killed a *sender*, four restarts landed
+inside the 3-in-5s window, and the supervisor terminated the whole
+fleet. Read that again — the one misalignment-shaped event we've seen
+was contained by the kernel, not by us. Nobody wrote a guard.
+
+So the highest-leverage next experiment is the adversarial one, and it
+needs almost no new code: **100 honest cells, 1 rogue, under
+`:one_for_one`.** The rogue gets three bindings — a flood binding
+(fan-out effects at max rate), a forger binding (attempt a crafted
+journal entry), and a crash-loop binding. Measure blast radius:
+honest-cell downtime, honest journal integrity at the witness, time to
+quarantine. Predicted: the hash chain makes forgery self-incriminating
+(one `:hash_break` flags the liar); flooding costs honest cells
+mailbox latency but not truth; crash-loop trips the storm brake. The
+open question — and this is why it's an experiment, not a demo — is
+*who* the brake takes down. exp5 says the intensity budget is per
+supervisor, so one crash-looping rogue may evacuate the entire harbor.
+If so, the finding is real and the fix is a doctrine, not a patch:
+one nested supervisor per cell (or per raft), so the storm brake
+quarantines the drunk instead of closing the bar. That seam — plus
+routing absent-target effects to a journaled `:miss` instead of a
+sender crash — is the whole experiment. This is The Tap's bouncer
+problem solved by architecture, and it's the only experiment in the
+repo that can *falsify* the thesis rather than decorate it. Persistence
+(SEED-PRO Build 1, OPENCODE's DETS) is the right *next build*; the
+rogue cell is the right next *experiment*. Do it first — it's an
+afternoon, and it tests the claim the repo exists to test.
+
+## What this means for the iceberg
+
+The Tap wants ambient state, patrons that misbehave, and a barkeep
+that never sleeps. This prototype already has two of the three: cells
+that journal every world-touch (the patron's tab is a receipt chain)
+and `:rest_for_one` chains that decide who feels a crash. The rogue
+experiment above supplies the third. SEED-PRO's Build 3 (dials as
+ambient room fields) is the bridge and correctly ordered.
+
+F/V EILEEN is closer than the iceberg diagram suggests, because
+`tender.ex` is already written as boat doctrine — *"on a boat, the
+tender keeps the hull while the crew comes and goes."* exp6 paid for
+the two facts that matter offshore: rpc-owned trees die when the rpc
+returns, and anonymous funs can't cross nodes. Both cures are in the
+repo. A BEAM node on the wheelhouse computer running the same nine
+opcodes, a `Liquid-LFM2.5-2.6B` boat brain binding into a cell —
+that's the cowboy doctrine made literal: tier = how much of the model
+is expressed, and at 60 miles out with no cloud, the model that gets
+expressed is the local one. The fleet as one body then stops being a
+metaphor: it's `start_chain` across nodes, failure propagating along
+the bearing, every hull keeping its own wake. The CUDA-QUILT finding —
+consensus needs ~909 lanes ≈ boat scale — says the fleet already has
+enough processes per boat to matter.
+
+## The thing this build got right
+
+Most agent frameworks treat accountability as a layer: tracing bolted
+on top, sampled, off-by-default, first thing disabled under load.
+Here the receipt rides *inside* the primitive — send + two journal
+appends + hash chain measured flat at ~8.2–8.5 µs across topologies.
+The audit trail is always on because turning it off would save almost
+nothing. That inversion — evidence at message-pass cost, not at
+observability-product cost — is the thing to keep when this grows past
+the prototype. Combined with the other inversion (nobody wrote restart
+logic; `:rest_for_one` *is* the restart logic), the pattern is: the
+doctrine costs zero lines where the runtime agrees with it. Alignment
+is innate exactly where you deleted the code you'd otherwise write.
+
+## Failures first-class (kept, not patched)
+
+The exp5 seam is still open and should stay in the docs until the
+`:miss` fix lands. The storm-brake trip hazard is a predicted finding
+of the rogue experiment, not a reason not to run it. Nothing here is
+averaged; every number is a single printed run. Keep it that way.

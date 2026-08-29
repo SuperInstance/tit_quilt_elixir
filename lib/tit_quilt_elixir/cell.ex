@@ -115,6 +115,7 @@ defmodule TitQuiltElixir.Cell do
     id = Keyword.fetch!(opts, :id)
     dials = Keyword.get(opts, :dials, %{})
     bindings = Keyword.get(opts, :bindings, %{})
+    persistence = Keyword.get(opts, :persistence)
 
     {restart_kind, counters} =
       case Keyword.get(opts, :counters) do
@@ -138,8 +139,17 @@ defmodule TitQuiltElixir.Cell do
       last_ts: System.monotonic_time(:microsecond),
       prev_hash: :fabric_start,
       crash_after: nil,
-      counters: counters
+      counters: counters,
+      persistence: persistence
     }
+
+    # If restarting, restore journal from persistent store before the boundary
+    state =
+      if restart_kind == :restart and persistence do
+        restore_persisted_journal(state)
+      else
+        state
+      end
 
     {:ok, journal(state, restart_kind, %{pid: inspect(self())})}
   end
@@ -278,7 +288,47 @@ defmodule TitQuiltElixir.Cell do
     ts = System.monotonic_time(:microsecond)
     entry = {seq, ts, kind, payload}
     hash = :erlang.phash2({entry, state.prev_hash})
-    %{state | seq: seq, last_ts: ts, journal: [{seq, ts, kind, payload, hash} | state.journal], prev_hash: hash}
+    full_entry = {seq, ts, kind, payload, hash}
+
+    # Persist to dets if configured
+    if state.persistence do
+      {module, table} = state.persistence
+      module.write(table, state.id, full_entry)
+    end
+
+    %{state | seq: seq, last_ts: ts, journal: [full_entry | state.journal], prev_hash: hash}
+  end
+
+  defp restore_persisted_journal(state) do
+    case state.persistence do
+      {module, table} ->
+        # Boundary is seq 1 (the :restart marker will be seq 1 after init)
+        # Read all entries from dets with seq < 1, which will be from previous life
+        restored = module.read_before(table, state.id, 1)
+        # Restored is oldest-first; reverse to newest-first for the journal
+        new_journal = Enum.reverse(restored)
+        # Update prev_hash to chain from the last restored entry (if any)
+        prev_hash =
+          case Enum.reverse(new_journal) do
+            [entry | _] -> {:erlang.phash2({entry, :fabric_start}), entry}
+            [] -> :fabric_start
+          end
+        # For multiple entries, re-chain the hashes
+        {final_journal, final_hash} =
+          if new_journal != [] do
+            Enum.reduce(new_journal, {[], :fabric_start}, fn {s, t, k, p, _h}, {acc, prev_h} ->
+              recalc_hash = :erlang.phash2({{s, t, k, p}, prev_h})
+              {[{s, t, k, p, recalc_hash} | acc], recalc_hash}
+            end)
+          else
+            {[], :fabric_start}
+          end
+        max_seq = if final_journal != [], do: elem(hd(final_journal), 0), else: 0
+        %{state | journal: final_journal, seq: max_seq, prev_hash: final_hash}
+
+      nil ->
+        state
+    end
   end
 
   defp fun_arity(fun) when is_function(fun), do: :erlang.fun_info(fun)[:arity]
